@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfume Store - Users (Admin)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧴 Perfume Store - Users (Admin)</h1>
+            <div class="form-row">
+                <a class="btn" href="index.html">Home</a>
+                <button id="logoutBtn" class="btn btn-danger">Logout</button>
+            </div>
+        </header>
+
+        <main>
+            <section class="card">
+                <h2>Users</h2>
+                                <div class="form-row">
+                                    <input id="user-search" placeholder="Search users (email or name)" />
+                                    <button id="user-refresh" class="btn">Refresh</button>
+                                </div>
+                                <div id="users-table">
+                                    <table id="users-grid" class="admin-table">
+                                        <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th></tr></thead>
+                                        <tbody id="users-tbody"><tr><td colspan="4">Loading…</td></tr></tbody>
+                                    </table>
+                                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Perfume Store Admin Panel &copy; 2025</p>
+        </footer>
+    </div>
+
+    <script src="js/common.js"></script>
+    <script src="js/users.js"></script>
+    <script>
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+        await fetch('/admin/logout', { method: 'POST', credentials: 'same-origin' });
+        window.location.href = '/admin';
+    });
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const rf = document.getElementById('user-refresh'); if (rf) rf.addEventListener('click', ()=>window.fetchUsers && window.fetchUsers(true));
+      const s = document.getElementById('user-search'); if (s) s.addEventListener('keydown', (e)=>{ if (e.key==='Enter') window.fetchUsers && window.fetchUsers(); });
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Login</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header><h1>Admin Login</h1></header>
+    <main>
+      <section class="card">
+        <form id="admin-login-form">
+          <div class="form-row"><input id="email" type="email" placeholder="Email" required /></div>
+          <div class="form-row"><input id="password" type="password" placeholder="Password" required /></div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Login</button>
+          </div>
+        </form>
+        <div id="login-msg" style="margin-top:8px"></div>
+      </section>
+    </main>
+    <footer><p>Perfume Store Admin</p></footer>
+  </div>
+
+  <script>
+    document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const msg = document.getElementById('login-msg');
+      msg.textContent = '';
+      try {
+        const res = await fetch('/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }), credentials: 'same-origin' });
+        const data = await res.json();
+        if (res.ok && data && data.success) {
+          // redirect to admin home
+          window.location.href = '/admin';
+        } else {
+          msg.textContent = (data && data.error) || 'Login failed';
+        }
+      } catch (err) {
+        msg.textContent = 'Network error';
+      }
+    });
+  </script>
+</body>
+</html>

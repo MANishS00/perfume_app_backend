@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfume Store - Products (Admin)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧴 Perfume Store - Products (Admin)</h1>
+            <div class="form-row">
+                <a class="btn" href="index.html">Home</a>
+                <button id="logoutBtn" class="btn btn-danger">Logout</button>
+            </div>
+        </header>
+
+        <main>
+            <section class="card">
+                <h2>Products</h2>
+                <div class="form-row">
+                  <input id="prod-search" placeholder="Search products (id or name)" />
+                  <button id="btn-refresh" class="btn">Refresh</button>
+                  <button id="btn-add" class="btn btn-primary">Add Product</button>
+                </div>
+                                <div id="add-product-area" style="display:none;margin-top:12px"></div>
+                                <div id="products-table">
+                                    <table id="products-grid" class="admin-table">
+                                        <thead>
+                                            <tr><th>ID</th><th>Name</th><th>Brand</th><th>Price</th><th>Actions</th></tr>
+                                        </thead>
+                                        <tbody id="products-tbody"><tr><td colspan="5">Loading…</td></tr></tbody>
+                                    </table>
+                                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Perfume Store Admin Panel &copy; 2025</p>
+        </footer>
+    </div>
+
+    <script src="js/common.js"></script>
+    <script src="js/products.js"></script>
+    <script>
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+        await fetch('/admin/logout', { method: 'POST', credentials: 'same-origin' });
+        window.location.href = '/admin';
+    });
+
+    // Small glue: wire refresh/add/search to page functions (products.js provides these functions)
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const rf = document.getElementById('btn-refresh'); if (rf) rf.addEventListener('click', ()=>window.fetchProducts && window.fetchProducts());
+      const add = document.getElementById('btn-add'); if (add) add.addEventListener('click', ()=>window.showAddForm && window.showAddForm());
+      const s = document.getElementById('prod-search'); if (s) s.addEventListener('keydown', (e)=>{ if (e.key==='Enter') window.fetchProducts && window.fetchProducts(); });
+    });
+    </script>
+</body>
+</html>

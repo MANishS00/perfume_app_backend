@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfume Store - Templates (Admin)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧴 Perfume Store - Templates (Admin)</h1>
+            <div class="form-row">
+                <a class="btn" href="index.html">Home</a>
+                <button id="logoutBtn" class="btn btn-danger">Logout</button>
+            </div>
+        </header>
+
+                <main>
+                        <section class="card">
+                                <h2>Email Templates</h2>
+                                <div class="form-row">
+                                    <select id="tpl-select"></select>
+                                    <button id="tpl-load" class="btn">Load</button>
+                                    <button id="tpl-refresh" class="btn">Refresh</button>
+                                </div>
+                                <div class="form-row" style="margin-top:8px">
+                                    <input id="tpl-subject" placeholder="Subject" style="width:100%" />
+                                </div>
+                                <div class="form-row">
+                                    <textarea id="tpl-body" placeholder="Body" rows="10" style="width:100%"></textarea>
+                                </div>
+                                <div class="form-actions">
+                                    <button id="tpl-save" class="btn btn-primary">Save</button>
+                                </div>
+                                <script>
+                                    document.addEventListener('DOMContentLoaded', ()=>{
+                                        const loadBtn = document.getElementById('tpl-load'); if (loadBtn) loadBtn.addEventListener('click', ()=>window.loadTemplate && window.loadTemplate());
+                                        const saveBtn = document.getElementById('tpl-save'); if (saveBtn) saveBtn.addEventListener('click', ()=>window.saveTemplate && window.saveTemplate());
+                                        const rf = document.getElementById('tpl-refresh'); if (rf) rf.addEventListener('click', ()=>window.loadTemplates && window.loadTemplates());
+                                    });
+                                </script>
+                                <div id="templatesList" style="margin-top:12px">Loading…</div>
+                        </section>
+                </main>
+
+        <footer>
+            <p>Perfume Store Admin Panel &copy; 2025</p>
+        </footer>
+    </div>
+
+    <script src="js/common.js"></script>
+    <script src="js/templates.js"></script>
+    <script>
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+        await fetch('/admin/logout', { method: 'POST', credentials: 'same-origin' });
+        window.location.href = '/admin';
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart Viewer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🛒 Cart Viewer</h1>
+      <p>View or search a cart by ID. No authentication required.</p>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>Search Cart</h2>
+        <div class="form-row">
+          <input type="text" id="search-cart-id" placeholder="Enter Cart ID" style="width:60%">
+          <button onclick="searchCartById()" class="btn btn-primary">Search</button>
+          <button onclick="loadMyCart()" class="btn btn-secondary">Load My Cart</button>
+          <button onclick="loadAllCarts()" class="btn btn-tertiary">Load All Carts</button>
+        </div>
+        <div id="cart-result" class="result"></div>
+      </section>
+
+      <section class="card">
+        <h2>Cart Actions</h2>
+        <p>Tip: Use the main admin panel to add items to your cart (Add To Cart button).</p>
+        <div id="cart-contents" class="result"></div>
+        <div id="all-carts" class="result"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Perfume Store Cart &copy; 2025</p>
+    </footer>
+  </div>
+
+  <script src="cart.js"></script>
+</body>
+</html>

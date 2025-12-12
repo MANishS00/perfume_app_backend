@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfume Store - Admin Panel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧴 Perfume Store - Admin</h1>
+            <p>Welcome to the admin dashboard. Use the menu below to manage the store.</p>
+            <div style="position:absolute;right:18px;top:18px">
+                <button id="headerLogout" class="btn btn-danger">Logout</button>
+            </div>
+        </header>
+
+        <main>
+            <section class="card">
+                <h2>Admin Menu</h2>
+                <div class="form-row">
+                    <a class="btn btn-primary" href="products.html">Products</a>
+                    <a class="btn btn-secondary" href="users.html">Users</a>
+                    <a class="btn btn-info" href="orders.html">Orders</a>
+                    <a class="btn btn-success" href="templates.html">Templates</a>
+                    <a class="btn btn-tertiary" href="cart.html">Cart Viewer</a>
+                </div>
+            </section>
+            <section class="card">
+                <h2>Quick Actions</h2>
+                <p>Use the links above to manage products, users, orders and email templates.</p>
+            </section>
+        </main>
+
+        <footer>
+            <p>Perfume Store Admin Panel &copy; 2025</p>
+        </footer>
+    </div>
+
+    <script src="js/common.js"></script>
+    <script src="js/index.js"></script>
+        <script>
+        document.getElementById('headerLogout')?.addEventListener('click', async ()=>{
+            await fetch('/admin/logout', { method: 'POST', credentials: 'same-origin' });
+            window.location.href = '/admin';
+        });
+        </script>
+</body>
+</html>
