@@ -53,11 +53,72 @@ const createOrder = async (req, res) => {
 
     await order.save();
 
-    // NOTE: For real Razorpay integration create an order using Razorpay API and return its id.
-    // For now we simulate by returning a fake razorpay_order_id (uuid). Later replace with real API call.
-    const razorpay_order_id = `rpay_${uuidv4()}`;
+    // Try to create a Razorpay order when test keys are configured
+    let razorpay_order_id = null;
+    try {
+      const key = process.env.RAZORPAY_KEY_ID;
+      const secret = process.env.RAZORPAY_KEY_SECRET;
+      if (key && secret) {
+        const https = require('https');
+        const postData = JSON.stringify({
+          amount: Math.round(amount * 100), // paise
+          currency: currency || 'INR',
+          receipt: order.order_id,
+          payment_capture: 1
+        });
+        const auth = Buffer.from(`${key}:${secret}`).toString('base64');
+        const options = {
+          hostname: 'api.razorpay.com',
+          path: '/v1/orders',
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Content-Length': Buffer.byteLength(postData),
+            'Authorization': `Basic ${auth}`
+          }
+        };
 
-    return res.json({ success: true, order: order.toObject(), razorpay_order_id });
+        razorpay_order_id = await new Promise((resolve, reject) => {
+          const r = https.request(options, (resp) => {
+            let data = '';
+            resp.on('data', (chunk) => data += chunk);
+            resp.on('end', () => {
+              try {
+                const parsed = JSON.parse(data);
+                if (parsed && parsed.id) return resolve(parsed.id);
+                return reject(new Error('Invalid Razorpay response'));
+              } catch (e) { return reject(e); }
+            });
+          });
+          r.on('error', (e) => reject(e));
+          r.write(postData);
+          r.end();
+        });
+      } else {
+        razorpay_order_id = `rpay_${uuidv4()}`;
+      }
+    } catch (e) {
+      console.error('Razorpay create order failed', e && e.message);
+      razorpay_order_id = `rpay_${uuidv4()}`;
+    }
+
+    // Save razorpay order id on order document for later lookup
+    try {
+      order.payment = order.payment || {};
+      order.payment.razorpay_order_id = razorpay_order_id;
+      await order.save();
+    } catch (e) {
+      console.warn('Failed to save razorpay_order_id on order', e && e.message);
+    }
+
+    // Build a payment URL for client WebView
+    try {
+      const base = `${req.protocol}://${req.get('host')}`;
+      const payment_url = `${base}/pay/${encodeURIComponent(order.order_id)}`;
+      return res.json({ success: true, order: order.toObject(), razorpay_order_id, payment_url });
+    } catch (e) {
+      return res.json({ success: true, order: order.toObject(), razorpay_order_id });
+    }
   } catch (error) {
     console.error('createOrder error', error);
     res.status(500).json({ success: false, error: 'Server error', details: error.message });

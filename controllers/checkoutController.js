@@ -57,19 +57,43 @@ const checkout = async (req, res) => {
       // Merge/overwrite with provided fields if present
       user.firstName = firstName || user.firstName;
       if (lastName) user.lastName = lastName;
-      user.phone = phone || user.phone;
+      if (phone && String(phone).trim()) user.phone = String(phone).trim();
       user.shippingAddress = { ...user.shippingAddress, ...shippingAddress };
       await user.save();
     } else {
       // Create new user
-      user = new User({
+      const uBody = {
         firstName,
         lastName: lastName || '',
         email: email.toLowerCase().trim(),
-        phone: phone.trim(),
         shippingAddress
-      });
-      await user.save();
+      };
+      if (phone && String(phone).trim()) uBody.phone = String(phone).trim();
+      user = new User(uBody);
+      try {
+        await user.save();
+      } catch (e) {
+        // Handle rare duplicate-key race (e.g., existing user created concurrently)
+        if (e && e.code === 11000) {
+          // attempt to recover by loading existing user by email or phone
+          let existing = null;
+          try {
+            existing = await User.findOne({ email: email.toLowerCase().trim() });
+            if (!existing && phone && String(phone).trim()) {
+              existing = await User.findOne({ phone: String(phone).trim() });
+            }
+          } catch (ee) {
+            console.warn('Error looking up user after duplicate key:', ee && ee.message);
+          }
+          if (existing) {
+            user = existing;
+          } else {
+            throw e;
+          }
+        } else {
+          throw e;
+        }
+      }
     }
 
     // Handle cart logic

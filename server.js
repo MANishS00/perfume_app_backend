@@ -63,6 +63,29 @@ mongoose.connect(process.env.MONGODB_URI, {
   } catch (e) {
     console.warn('Template seeding skipped:', e && e.message);
   }
+  // Developer convenience: detect and drop legacy `mobile` index which may
+  // cause E11000 duplicate-key errors when many documents have `mobile: null`.
+  // This runs only in non-production environments to avoid unexpected changes
+  // in production clusters.
+  try {
+    if (process.env.NODE_ENV !== 'production') {
+      const userColl = mongoose.connection.db.collection('users');
+      const idxs = await userColl.indexes();
+      const mobileIdx = idxs.find(i => i.key && (i.key.mobile === 1 || i.key.mobile === -1));
+      if (mobileIdx) {
+        console.log('⚠️ Found legacy mobile index on users:', mobileIdx.name);
+        try {
+          await userColl.dropIndex(mobileIdx.name);
+          console.log('✅ Dropped legacy mobile index to avoid duplicate-key on null values');
+        } catch (dropErr) {
+          console.warn('Unable to drop mobile index automatically:', dropErr && dropErr.message);
+          console.log('You can drop it manually using the provided script at scripts/fix_user_indexes.js');
+        }
+      }
+    }
+  } catch (idxErr) {
+    console.warn('Index check skipped:', idxErr && idxErr.message);
+  }
 })
 .catch(err => {
   console.log('❌ MongoDB Connection Error:', err.message);
@@ -80,6 +103,9 @@ app.use('/api/cart', require('./routes/cartRoutes'));
 
 // Public templates (site info) - read-only
 app.use('/api/templates', require('./routes/publicTemplateRoutes'));
+
+// Payment pages for WebView
+app.use('/pay', require('./routes/paymentRoutes'));
 
 // Routes
 app.get('/admin', (req, res) => {
